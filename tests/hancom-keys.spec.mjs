@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import init, { HwpDocument } from '@rhwp/core';
-import { KEYMAP, findKeymapConflicts, findReservedBindings } from '../public/KEYMAP.js';
+import { KEYMAP, matchKeymap, findKeymapConflicts, findReservedBindings } from '../public/KEYMAP.js';
 
 const fixtures = process.env.FIXTURE_DIR || fileURLToPath(new URL('../.test-data/fixtures/', import.meta.url));
 const MODAL = '.modal-overlay, .cp-overlay, .find-dialog';
@@ -35,7 +35,10 @@ async function downloadDoc(page, action) {
   const file = await waiting;
   const doc = new HwpDocument(new Uint8Array(await readFile(await file.path())));
   try {
-    return { text: JSON.parse(doc.getTextFileUnicode()), runs: JSON.parse(doc.getPageTextLayout(0)).runs };
+    return {
+      text: JSON.parse(doc.getTextFileUnicode()), runs: JSON.parse(doc.getPageTextLayout(0)).runs,
+      char: JSON.parse(doc.getCharPropertiesAt(0, 0, 1)), para: JSON.parse(doc.getParaPropertiesAt(0, 0)),
+    };
   } finally { doc.free(); }
 }
 async function chordKey(context, page, key, code, modifiers, windowsVirtualKeyCode) {
@@ -45,6 +48,17 @@ async function chordKey(context, page, key, code, modifiers, windowsVirtualKeyCo
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode, modifiers });
   } finally { await cdp.detach(); }
 }
+
+// Records keydowns that get past the host's capture handler into Studio. A key the app keymap owns never gets here.
+async function watchStudioKeys(page) {
+  await page.evaluate(() => {
+    const win = document.querySelector('#editor-host iframe').contentWindow;
+    win.__reached = [];
+    win.addEventListener('keydown', event => win.__reached.push(event.code), true);
+    win.document.addEventListener('keydown', event => win.__reached.push(`doc:${event.code}`));
+  });
+}
+const reachedStudio = (page, code) => page.evaluate(codeValue => document.querySelector('#editor-host iframe').contentWindow.__reached.filter(item => item.endsWith(codeValue)).length, code);
 const virtualKeyCode = code => /^Key[A-Z]$/.test(code) ? code.charCodeAt(3) : 0;
 
 test('hancom keys: keymap has unique ids, bindings, no conflicts and no browser-reserved chords', () => {
@@ -110,25 +124,30 @@ test('hancom keys: Ctrl+L repeats the last search without errors', async ({ page
   const copyEnabled = () => page.evaluate(() => document.querySelector('#editor-host iframe').contentWindow.rhwpStudio.automation.isEnabled('edit:copy'));
   // Collapse the selection left by the first search, then repeat the search from the keyboard.
   await page.keyboard.press('Control+Home');
-  expect(await copyEnabled()).toBe(false);
+  await expect.poll(copyEnabled).toBe(false);
+  await watchStudioKeys(page);
   await page.keyboard.press('Control+l');
   await expect(frame.locator(MODAL)).toHaveCount(0);
   await expect.poll(copyEnabled).toBe(true);
+  expect(await reachedStudio(page, 'KeyL')).toBe(0);
   await page.keyboard.press('Control+l');
   await expect(frame.locator(MODAL)).toHaveCount(0);
   await expect(page.locator('#error-banner')).toBeHidden();
 });
 
-for (const [name, keys] of [
-  ['Alt+G goto', 'Alt+g'], ['F6 style', 'F6'], ['F7 page setup', 'F7'],
-  ['Ctrl+F10 symbols', 'Control+F10'], ['Alt+F10 symbols', 'Alt+F10'], ['Ctrl+H replace', 'Control+h'],
+for (const [name, keys, appOwned] of [
+  ['Alt+G goto', 'Alt+g', 'KeyG'], ['F6 style', 'F6', 'F6'], ['F7 page setup', 'F7', 'F7'],
+  ['Ctrl+F10 symbols', 'Control+F10'], ['Alt+F10 symbols', 'Alt+F10', 'F10'], ['Ctrl+H replace', 'Control+h'],
 ]) {
   test(`hancom keys: ${name} opens an engine dialog and Escape closes it`, async ({ page }) => {
     const input = await openEditing(page);
     const frame = page.frameLocator('#editor-host iframe');
     await input.focus();
+    if (appOwned) await watchStudioKeys(page);
     await page.keyboard.press(keys);
     await expect(frame.locator(MODAL).first()).toBeVisible();
+    // The app keymap handled the key itself: Studio's own listeners never saw it.
+    if (appOwned) expect(await reachedStudio(page, appOwned)).toBe(0);
     await expect(page.locator('#error-banner')).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(frame.locator(MODAL)).toHaveCount(0);
@@ -159,6 +178,78 @@ test('hancom keys: character format shortcuts survive a save and reload', async 
   expect(runs.every(run => run.strikethrough)).toBe(true);
   // Two enlarges and one shrink leave a net larger size than the surrounding text.
   expect(runs[0].fontSize).toBeGreaterThan(base.fontSize);
+});
+
+test('hancom keys: character and paragraph shortcuts change the engine state', async ({ page }) => {
+  await openEditing(page);
+  const marker = '상태확인';
+  await page.keyboard.insertText(marker);
+  const apply = async (...keys) => {
+    await page.keyboard.press('Home');
+    for (let index = 0; index < marker.length; index++) await page.keyboard.press('Shift+ArrowRight');
+    for (const key of keys) await page.keyboard.press(key);
+  };
+  const save = () => downloadDoc(page, () => page.keyboard.press('Control+Shift+s'));
+  const base = await save();
+  expect(base.char.fontSize).toBe(1000);
+  await apply('Alt+Shift+E', 'Alt+Shift+E');
+  let saved = await save();
+  expect(saved.char.fontSize).toBe(1200);
+  expect(saved.char.charShapeId).not.toBe(base.char.charShapeId);
+  await apply('Alt+Shift+R');
+  saved = await save();
+  expect(saved.char.fontSize).toBe(1100);
+  await apply('Alt+Shift+P');
+  saved = await save();
+  expect(saved.char.superscript).toBe(true);
+  await apply('Alt+Shift+S');
+  saved = await save();
+  expect(saved.char.subscript).toBe(true);
+  await apply('Alt+Shift+W');
+  saved = await save();
+  expect(saved.char.spacings[0]).toBeGreaterThan(0);
+  await apply('Alt+Shift+N', 'Alt+Shift+N');
+  saved = await save();
+  expect(saved.char.spacings[0]).toBeLessThan(0);
+  await apply('Alt+Shift+K');
+  saved = await save();
+  expect(saved.char.ratios[0]).toBeGreaterThan(100);
+  await apply('Alt+Shift+J', 'Alt+Shift+J');
+  saved = await save();
+  expect(saved.char.ratios[0]).toBeLessThan(100);
+  expect(base.para.alignment).not.toBe('distribute');
+  await apply('Alt+Shift+D');
+  saved = await save();
+  expect(saved.para.alignment).toBe('distribute');
+  await expect(page.locator('#error-banner')).toBeHidden();
+});
+
+test('hancom keys: Alt+C copies a character shape and applies it to another selection', async ({ page }) => {
+  await openEditing(page);
+  await page.keyboard.insertText('모양원본 모양대상');
+  const select = async (from, length) => {
+    await page.keyboard.press('Home');
+    for (let index = 0; index < from; index++) await page.keyboard.press('ArrowRight');
+    for (let index = 0; index < length; index++) await page.keyboard.press('Shift+ArrowRight');
+  };
+  await select(0, 4);
+  await page.keyboard.press('Control+b');
+  await page.keyboard.press('Alt+c');
+  await select(5, 4);
+  await page.keyboard.press('Alt+c');
+  await expect(page.locator('#error-banner')).toBeHidden();
+  const saved = await downloadDoc(page, () => page.keyboard.press('Control+Shift+s'));
+  expect(saved.runs.filter(run => run.bold).map(run => run.text).join('')).toContain('모양대상');
+});
+
+test('hancom keys: Korean jamo without a usable event.code still matches through the key fallback', () => {
+  const event = (key, code, extra = {}) => ({ key, code, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...extra });
+  for (const code of ['', undefined, 'Unidentified']) {
+    expect(matchKeymap(event('ㅎ', code, { altKey: true }))?.id, `Alt+ㅎ code=${code}`).toBe('edit.goto');
+    expect(matchKeymap(event('ㅠ', code, { ctrlKey: true }))?.id, `Ctrl+ㅠ code=${code}`).toBe('format.bold');
+    expect(matchKeymap(event('ㄸ', code, { altKey: true, shiftKey: true }))?.id, `Alt+Shift+ㄸ code=${code}`).toBe('format.larger');
+  }
+  expect(matchKeymap(event('ㅎ', '', { altKey: true, isComposing: true }))).toBeNull();
 });
 
 test('hancom keys: Korean layout jamo with Alt opens goto', async ({ page, context }) => {
@@ -211,6 +302,7 @@ test('hancom keys: help search Enter runs a command and Ctrl+Z stays in the sear
   await expect(search).toBeFocused();
   await search.fill('굵게');
   await page.keyboard.press('Control+z');
+  await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
   await expect(page.locator('#shortcuts-dialog')).toBeVisible();
   await search.fill('굵게');
@@ -258,6 +350,7 @@ test('hancom keys: Ctrl+Z in the help search does not change the document', asyn
   await page.keyboard.press('F1');
   await page.locator('#shortcuts-search').fill('abc');
   await page.keyboard.press('Control+z');
+  await expect(page.locator('#shortcuts-search')).toHaveValue('');
   await page.keyboard.press('Escape');
   const saved = await downloadDoc(page, () => page.keyboard.press('Control+Shift+s'));
   expect(saved.text).toContain('되돌림');

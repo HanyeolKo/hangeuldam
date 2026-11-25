@@ -77,7 +77,7 @@ const koreanCodes = {
   'ㅃ': 'KeyQ', 'ㅉ': 'KeyW', 'ㄸ': 'KeyE', 'ㄲ': 'KeyR', 'ㅆ': 'KeyT', 'ㅒ': 'KeyO', 'ㅖ': 'KeyP',
 };
 function codeFor(event) {
-  if (event.code) return event.code;
+  if (event.code && event.code !== 'Unidentified') return event.code;
   const value = String(event.key || '').toLowerCase();
   if (/^[a-z]$/.test(value)) return `Key${value.toUpperCase()}`;
   if (/^f\d{1,2}$/.test(value)) return value.toUpperCase();
