@@ -85,6 +85,7 @@ export function createShortcuts({ getState, getEditor, isFullscreen, leaveFullsc
   $('shortcuts-search').addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
     event.preventDefault();
+    if (!squash($('shortcuts-search').value)) return; // An empty query must never run the first command.
     const run = [...dialog.querySelectorAll('.shortcuts-list [data-command]')]
       .filter(row => !row.hidden).map(row => row.querySelector('.shortcut-run')).find(button => button && !button.hidden && !button.disabled);
     run?.click();
@@ -112,7 +113,7 @@ export function createShortcuts({ getState, getEditor, isFullscreen, leaveFullsc
         if (displayed.size) bindings.append(document.createTextNode(' / '));
         displayed.add(text);
         const chord = document.createElement('span'); chord.className = 'shortcut-chord';
-        if (binding.platform === 'mac') { const platform = document.createElement('span'); platform.className = 'shortcut-platform'; platform.textContent = 'Mac: '; chord.append(platform); }
+        if (binding.platform) { const platform = document.createElement('span'); platform.className = 'shortcut-platform'; platform.textContent = binding.platform === 'mac' ? 'Mac: ' : 'Windows·Linux: '; chord.append(platform); }
         tokens.forEach((token, index) => {
           if (index) chord.append(document.createTextNode(' + '));
           const key = document.createElement('kbd'); key.textContent = token; chord.append(key);
@@ -165,6 +166,8 @@ export function createShortcuts({ getState, getEditor, isFullscreen, leaveFullsc
         // The search box keeps its own undo history; Ctrl+F stays in the box instead of opening the editor's find dialog.
         if (entry.id === 'edit.undo' || entry.id === 'edit.redo') return true;
         if (entry.id === 'edit.find') { consume(); $('shortcuts-search').focus(); return true; }
+        // Page navigation keys (Ctrl+Home/End, PageUp/Down) belong to the text box caret here.
+        if (entry.scope === 'reader') return true;
       }
       if ((entry && !entry.nativeKeyboard && !entry.nativeEditing && entry.id !== 'edit.selectAll') || event.key === 'Escape') { consume(); if (event.key === 'Escape') dialog.close(); }
       return true;

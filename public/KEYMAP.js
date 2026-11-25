@@ -102,14 +102,17 @@ export function keyLabels(binding) {
   return [binding.mod && 'Ctrl / ⌘', binding.ctrl && 'Ctrl', binding.meta && '⌘', binding.alt && (binding.platform === 'mac' ? '⌥ Option' : 'Alt / ⌥'), binding.shift && 'Shift', codeLabels[binding.code] || binding.code.replace(/^Key/, '')].filter(Boolean);
 }
 
-// Chord expansion is pure so the integrity tests can run it in Node. `mod` is Ctrl on other platforms and Command on Mac.
+// Chord expansion is pure so the integrity tests can run it in Node. `mod` is Ctrl on other platforms; on Mac it matches Command or Ctrl
+// (bindingMatches accepts either), so both chords are expanded to keep conflict detection equal to real matching.
 function chordsOf(binding) {
   const platforms = binding.platform ? [binding.platform] : ['mac', 'other'];
-  return platforms.map(platform => {
-    const ctrl = Boolean(binding.ctrl || (binding.mod && platform === 'other'));
-    const meta = Boolean(binding.meta || (binding.mod && platform === 'mac'));
-    const chord = [ctrl && 'ctrl', meta && 'meta', binding.alt && 'alt', binding.shift && 'shift', binding.code].filter(Boolean).join('+');
-    return { platform, chord };
+  return platforms.flatMap(platform => {
+    const variants = binding.mod ? (platform === 'mac' ? [{ ctrl: false, meta: true }, { ctrl: true, meta: false }] : [{ ctrl: true, meta: false }]) : [{ ctrl: false, meta: false }];
+    return variants.map(variant => {
+      const ctrl = Boolean(binding.ctrl || variant.ctrl), meta = Boolean(binding.meta || variant.meta);
+      const chord = [ctrl && 'ctrl', meta && 'meta', binding.alt && 'alt', binding.shift && 'shift', binding.code].filter(Boolean).join('+');
+      return { platform, chord };
+    });
   });
 }
 

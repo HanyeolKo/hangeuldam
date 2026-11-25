@@ -60,7 +60,10 @@ test('hancom keys: keymap has unique ids, bindings, no conflicts and no browser-
     { id: 'c', scope: 'reader', keys: [mod('KeyQ')] },
     { id: 'd', scope: 'editor', keys: [{ code: 'KeyQ', ctrl: true, platform: 'mac' }] },
   ];
-  expect(findKeymapConflicts(clash)).toEqual([{ chord: 'ctrl+KeyQ', platform: 'other', ids: ['a', 'b'] }]);
+  expect(findKeymapConflicts(clash)).toEqual([
+    { chord: 'ctrl+KeyQ', platform: 'other', ids: ['a', 'b'] },
+    { chord: 'ctrl+KeyQ', platform: 'mac', ids: ['a', 'd'] }, // On Mac, mod matches Ctrl as well as Command, so a Mac Ctrl binding clashes with it.
+  ]);
   expect(findReservedBindings([{ id: 'x', keys: [mod('KeyT', { shift: true })] }]).map(item => item.platform).sort()).toEqual(['mac', 'other']);
 });
 
@@ -216,6 +219,36 @@ test('hancom keys: help search Enter runs a command and Ctrl+Z stays in the sear
   const saved = await downloadDoc(page, () => page.keyboard.press('Control+Shift+s'));
   expect(saved.text).toContain(marker);
   expect(saved.runs.filter(run => run.bold).map(run => run.text).join('')).toContain(marker);
+  await expect(page.locator('#error-banner')).toBeHidden();
+});
+
+test('hancom keys: help search Enter with an empty or blank query runs nothing', async ({ page }) => {
+  await openEditing(page);
+  let chooser = 0;
+  page.on('filechooser', () => { chooser++; });
+  await page.keyboard.press('F1');
+  const search = page.locator('#shortcuts-search');
+  await expect(search).toBeFocused();
+  await page.keyboard.press('Enter');
+  await search.fill('   ');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  await expect(page.locator('#shortcuts-dialog')).toBeVisible();
+  expect(chooser).toBe(0);
+});
+
+test('hancom keys: reader mode help search keeps Ctrl+Home and PageUp for the caret', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('F1');
+  const search = page.locator('#shortcuts-search');
+  await expect(search).toBeFocused();
+  await search.fill('abcdef');
+  await page.keyboard.press('Control+Home');
+  expect.soft(await search.evaluate(el => el.selectionStart)).toBe(0);
+  await page.keyboard.press('Control+End');
+  expect.soft(await search.evaluate(el => el.selectionStart)).toBe(6);
+  await page.keyboard.press('PageUp');
+  await expect(page.locator('#shortcuts-dialog')).toBeVisible();
   await expect(page.locator('#error-banner')).toBeHidden();
 });
 
