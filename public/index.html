@@ -41,7 +41,7 @@
     <span class="appbar-divider" aria-hidden="true"></span>
     <p class="tagline">내 문서를, 어디서나.</p>
     <div class="appbar-actions">
-      <span class="readonly-badge"><span aria-hidden="true"></span>오프라인 편집 <small>v0.5</small></span>
+      <span class="readonly-badge"><span aria-hidden="true"></span>오프라인 편집 <small>v0.6</small></span>
       <button type="button" id="shortcuts-button" class="icon-button shortcut-help" aria-label="키보드 단축키" title="키보드 단축키" aria-haspopup="dialog" aria-controls="shortcuts-dialog"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg></button>
       <button type="button" id="open-file" aria-keyshortcuts="Control+O Meta+O" class="button primary compact"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span>파일 열기</span><kbd>Ctrl O</kbd></button>
     </div>
@@ -105,6 +105,9 @@
       <dialog id="shortcuts-dialog" class="shortcuts-dialog" aria-labelledby="shortcuts-title" aria-describedby="shortcuts-intro">
         <div class="shortcuts-heading"><h2 id="shortcuts-title">키보드 단축키</h2><button id="close-shortcuts" type="button" class="icon-button" aria-label="단축키 도움말 닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
         <p id="shortcuts-intro">기본 이동·선택과 파일·서식 단축키를 확인하세요.<br>⌘·⌥ 표시는 Mac 키 조합입니다. 모바일·태블릿에서도 연결한 키보드로 사용할 수 있습니다.</p>
+        <input id="shortcuts-search" type="search" autocomplete="off" aria-label="단축키 검색" placeholder="명령 또는 키 검색 (예: 정렬, Ctrl+B)">
+        <p id="shortcuts-count" role="status" aria-live="polite"></p>
+        <p id="shortcuts-empty" hidden>검색 결과가 없습니다.</p>
         <dl class="shortcuts-list"></dl>
         <p class="shortcuts-note">글자 편집 단축키는 편집 영역에 커서를 둔 상태에서 사용하세요. 한글 조합 중에는 파일 단축키가 실행되지 않습니다. 도움말을 먼저 닫은 뒤 Esc를 다시 누르면 전체화면을 나갑니다.</p>
       </dialog>

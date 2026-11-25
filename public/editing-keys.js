@@ -60,4 +60,14 @@ export const EDITING_KEYMAP = Object.freeze([
   native('text.tab', '탭 입력 · 표의 다음 셀', '기본 입력 · 삭제', [key('Tab')], { note: '표의 마지막 셀에서는 편집기의 기본 동작에 따라 새 행이 추가됩니다.' }),
   native('text.shiftTab', '표의 이전 셀 · 본문 내어쓰기', '기본 입력 · 삭제', [key('Tab', { shift: true })]),
   native('text.insertMode', '삽입 · 덮어쓰기 전환', '기본 입력 · 삭제', [key('Insert')]),
+
+  // Block and table keys are handled by Studio only in the matching state, so the host never consumes them.
+  native('block.extend', '블록 설정 · 확장', '블록 · 표', [key('F3')], { note: '본문에서 F3으로 블록을 시작하고 방향키로 넓힙니다.' }),
+  native('block.cell', '셀 블록 · 블록 모드', '블록 · 표', [key('F5')], { note: '표 안에서는 셀 블록, 본문에서는 블록 모드입니다.' }),
+  native('selection.clear', '선택 내용 지우기', '블록 · 표', [key('KeyE', { ctrl: true })], { note: '선택한 내용이 있을 때 사용합니다.' }),
+  native('table.insertRowCol', '표 줄/칸 추가', '블록 · 표', [key('Enter', { alt: true })], { note: '표 안에 커서가 있을 때 사용합니다.' }),
+  native('table.deleteRowCol', '표 줄/칸 지우기', '블록 · 표', [key('Delete', { alt: true })], { note: '표 안에 커서가 있을 때 사용합니다.' }),
+  native('table.merge', '셀 합치기', '블록 · 표', [key('KeyM')], { note: '셀 블록 상태에서만 사용합니다.' }),
+  native('table.split', '셀 나누기', '블록 · 표', [key('KeyS')], { note: '셀 블록 상태에서만 사용합니다.' }),
+  native('object.properties', '개체 속성', '블록 · 표', [key('KeyP')], { note: '개체를 선택한 상태에서만 사용합니다.' }),
 ]);

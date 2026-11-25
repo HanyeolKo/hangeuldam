@@ -52,6 +52,44 @@ export function createShortcuts({ getState, getEditor, isFullscreen, leaveFullsc
     catch (error) { onError(error.message); return false; }
   }
 
+  // Lower-case, whitespace-free text so a query matches the label, group, id or any key spelling.
+  const squash = text => String(text).toLowerCase().replace(/\s+/g, '');
+  function searchText(entry) {
+    const parts = [entry.label, entry.group, entry.id];
+    for (const binding of entry.keys) {
+      const tokens = keyLabels(binding), key = tokens[tokens.length - 1];
+      parts.push(tokens.join('+'), binding.code);
+      const primary = binding.mod ? [['ctrl'], ['cmd']] : [[binding.ctrl && 'ctrl', binding.meta && 'cmd'].filter(Boolean)];
+      for (const base of primary) for (const altName of binding.alt ? ['alt', 'option'] : [null]) {
+        const shift = binding.shift ? 'shift' : null;
+        parts.push([...base, altName, shift, key].filter(Boolean).join('+'), [...base, shift, altName, key].filter(Boolean).join('+'));
+      }
+    }
+    return squash(parts.join(' '));
+  }
+  function applyFilter() {
+    const query = squash($('shortcuts-search').value);
+    let shown = 0, group = null, groupShown = 0;
+    const closeGroup = () => { if (group) group.hidden = groupShown === 0; };
+    for (const item of dialog.querySelector('.shortcuts-list').children) {
+      if (item.classList.contains('shortcut-group')) { closeGroup(); group = item; groupShown = 0; continue; }
+      const match = !query || (item.dataset.search || '').includes(query);
+      item.hidden = !match;
+      if (match) { shown++; groupShown++; }
+    }
+    closeGroup();
+    $('shortcuts-count').textContent = `${shown}개 표시`;
+    $('shortcuts-empty').hidden = shown > 0;
+  }
+  $('shortcuts-search').addEventListener('input', applyFilter);
+  $('shortcuts-search').addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    const run = [...dialog.querySelectorAll('.shortcuts-list [data-command]')]
+      .filter(row => !row.hidden).map(row => row.querySelector('.shortcut-run')).find(button => button && !button.hidden && !button.disabled);
+    run?.click();
+  });
+
   function renderHelp() {
     const list = dialog.querySelector('.shortcuts-list');
     list.replaceChildren();
@@ -62,7 +100,7 @@ export function createShortcuts({ getState, getEditor, isFullscreen, leaveFullsc
         const title = document.createElement('dt'); title.textContent = entry.group;
         group.append(title); list.append(group); previousGroup = entry.group;
       }
-      const row = document.createElement('div'); row.dataset.command = entry.id;
+      const row = document.createElement('div'); row.dataset.command = entry.id; row.dataset.search = searchText(entry);
       const term = document.createElement('dt'); term.textContent = entry.label;
       const description = document.createElement('dd');
       const bindings = document.createElement('span'); bindings.className = 'shortcut-bindings';
@@ -94,13 +132,17 @@ export function createShortcuts({ getState, getEditor, isFullscreen, leaveFullsc
       if (entry.nativeEditing) { const note = document.createElement('small'); note.textContent = entry.note || '편집 영역에서 키보드로 사용'; description.append(note); }
       row.append(term, description); list.append(row);
     }
+    applyFilter();
   }
 
   function show(event) {
     invoker = event?.currentTarget?.focus ? event.currentTarget : document.activeElement;
-    restoreFocus = true; renderHelp();
+    restoreFocus = true; $('shortcuts-search').value = ''; renderHelp();
     if (!dialog.open) dialog.showModal();
     $('editor-host').inert = true;
+    // Touch devices would raise a soft keyboard for the search box, so only desktop starts there.
+    if (document.documentElement.dataset.device === 'desktop') $('shortcuts-search').focus({ preventScroll: true });
+    else $('close-shortcuts').focus({ preventScroll: true });
   }
   $('shortcuts-button').onclick = show;
   $('document-shortcuts').onclick = show;
@@ -111,7 +153,7 @@ export function createShortcuts({ getState, getEditor, isFullscreen, leaveFullsc
     if (restoreFocus && getState().editing && !getState().busy && !frame()?.contentDocument?.querySelector('.modal-overlay, .cp-overlay, .find-dialog')) input()?.focus({ preventScroll: true });
     else if (restoreFocus && invoker?.isConnected) invoker.focus({ preventScroll: true });
   });
-  $('shortcuts-intro').textContent = `${KEYMAP.length}개 명령 · PC·모바일·태블릿 모두 같은 단축키를 사용합니다. ⌘·⌥ 표시는 Mac 키 조합입니다. 기본 이동·선택 키도 아래에서 확인하세요. 실행 버튼이 있는 명령은 터치로도 사용할 수 있습니다.`;
+  $('shortcuts-intro').textContent = `${KEYMAP.length}개 명령 · PC·모바일·태블릿 모두 같은 단축키를 사용합니다. ⌘·⌥ 표시는 Mac 키 조합입니다. 기본 이동·선택 키도 아래에서 확인하세요. 실행 버튼이 있는 명령은 터치로도 사용할 수 있습니다. F3·F5 블록 키와 표 키는 편집기가 직접 처리합니다.`;
   dialog.querySelector('.shortcuts-note').textContent = '편집 명령은 편집 영역에 커서를 둔 상태에서 사용합니다. 회색 실행 버튼은 현재 상태에서 사용할 수 없는 명령입니다. 복사·잘라내기·붙여넣기는 키보드 또는 브라우저 메뉴를 사용하며 클립보드 권한이 필요할 수 있습니다. 한글 조합 중에는 단축키를 실행하지 않습니다. Esc는 열린 대화상자를 먼저 닫고, 다음에 전체화면을 종료합니다.';
 
   function handle(event) {
@@ -119,6 +161,11 @@ export function createShortcuts({ getState, getEditor, isFullscreen, leaveFullsc
     const entry = matchKeymap(event, entry => entry.scope !== 'reader' || !getState().editing);
     const consume = () => { event.preventDefault(); event.stopImmediatePropagation(); };
     if (dialog.open) {
+      if (event.target === $('shortcuts-search') && entry) {
+        // The search box keeps its own undo history; Ctrl+F stays in the box instead of opening the editor's find dialog.
+        if (entry.id === 'edit.undo' || entry.id === 'edit.redo') return true;
+        if (entry.id === 'edit.find') { consume(); $('shortcuts-search').focus(); return true; }
+      }
       if ((entry && !entry.nativeKeyboard && !entry.nativeEditing && entry.id !== 'edit.selectAll') || event.key === 'Escape') { consume(); if (event.key === 'Escape') dialog.close(); }
       return true;
     }
