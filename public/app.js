@@ -4,13 +4,13 @@ import DOMPurify from './vendor/purify.es.mjs';
 import { createEditor } from './vendor/editor-sdk/index.js';
 import { configureEditorDevice } from './device.js';
 import { createShortcuts } from './shortcuts.js';
-import { initOffline } from './offline.js';
+import { initOffline, isOffline } from './offline.js';
 
 const $ = (id) => document.getElementById(id);
 // Online hosts can redirect the directory to a separate public guide.
 // The explicit offline file is always a local, ad-free manual.
 function setGuideLink() {
-  $('guide-link').href = navigator.onLine ? './start/' : './start/index.html';
+  $('guide-link').href = isOffline() ? './start/index.html' : './start/';
 }
 setGuideLink();
 window.addEventListener('online', setGuideLink);

@@ -161,6 +161,30 @@ test.describe('online guide with simulated ad delivery', () => {
   });
 });
 
+test('offline guide fallback uses the local manual even if the browser initially reports online', async ({ page, context, baseURL }) => {
+  test.setTimeout(240000);
+  await page.goto('./');
+  await page.locator('#offline-button').click();
+  await expect(page.locator('#offline-button')).toHaveText('오프라인 준비 테스트', { timeout: 180000 });
+  await page.goto('about:blank');
+  const foreign = [];
+  context.on('request', request => {
+    if (new URL(request.url()).origin !== new URL(baseURL).origin) foreign.push(request.url());
+  });
+  // Reproduce Chromium's connection signal after a cross-origin SW redirect.
+  await page.goto('./#hangeuldam-offline');
+  expect(await page.evaluate(() => navigator.onLine)).toBe(true);
+  await expect(page).toHaveURL(new URL('./', baseURL).href);
+  await expect(page.locator('#guide-link')).toHaveAttribute('href', './start/index.html');
+  await expect(page.locator('#offline-status')).toContainText('오프라인 사용 중');
+  await context.setOffline(true);
+  await page.waitForFunction(() => !navigator.onLine);
+  await context.setOffline(false);
+  await expect(page.locator('#guide-link')).toHaveAttribute('href', './start/');
+  await expect(page.locator('#offline-status')).toContainText('오프라인 준비 완료');
+  expect(foreign).toEqual([]);
+});
+
 test('offline editor opens its local manual without an ad loader, external service or config', async ({ page, context, baseURL }) => {
   test.setTimeout(240000);
   const outside = [];

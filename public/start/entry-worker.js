@@ -15,5 +15,7 @@ self.addEventListener('fetch', event => {
   if (request.mode !== 'navigate' || request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== entry.origin || !['/', '/editor/'].includes(url.pathname)) return;
-  event.respondWith(fetch(request).catch(() => Response.redirect(editor.href, 302)));
+  // A cross-origin redirect can reset navigator.onLine while requests still
+  // fail. Send only a fixed fragment, never the guide's URL or query string.
+  event.respondWith(fetch(request).catch(() => Response.redirect(editor.href + '#hangeuldam-offline', 302)));
 });

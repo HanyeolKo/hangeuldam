@@ -1,7 +1,15 @@
 const REQUIRED_FEATURE = 'offline-test-v4';
 const $ = id => document.getElementById(id);
 const size = value => `${(value / 1024 / 1024).toFixed(1)} MB`;
-const onlineText = () => navigator.onLine ? '오프라인 준비 완료' : '오프라인 사용 중';
+// The separate guide redirects here after a failed navigation. The marker
+// remains local to this page and is removed before the user can bookmark it.
+let offlineEntry = location.hash === '#hangeuldam-offline';
+if (offlineEntry) {
+  history.replaceState(history.state, '', location.href.split('#')[0]);
+  window.addEventListener('online', () => { offlineEntry = false; }, { once: true });
+}
+export const isOffline = () => offlineEntry || !navigator.onLine;
+const onlineText = () => isOffline() ? '오프라인 사용 중' : '오프라인 준비 완료';
 let registration, preparing = false, testing = false, ready = false;
 let progressBytes = 0, progressPercent = 0;
 
@@ -121,7 +129,7 @@ async function testOffline() {
     $('offline-status').textContent = `${onlineText()} · 오프라인 준비 테스트 통과`;
   } catch (error) {
     result.dataset.state = 'failure'; result.textContent = `테스트 실패 · ${error.message}`;
-    $('offline-status').textContent = `${navigator.onLine ? '오프라인 준비 확인 필요' : '오프라인 사용 중'} · 테스트 결과를 확인해 주세요.`;
+    $('offline-status').textContent = `${isOffline() ? '오프라인 사용 중' : '오프라인 준비 확인 필요'} · 테스트 결과를 확인해 주세요.`;
   } finally { frame?.remove(); testing = false; updateButton(); }
 }
 export function initOffline() {
