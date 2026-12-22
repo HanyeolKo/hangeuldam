@@ -1,0 +1,133 @@
+@font-face {
+  font-family: Pretendard;
+  src: url('../studio/fonts/Pretendard-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Pretendard;
+  src: url('../studio/fonts/Pretendard-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --green: #1b6255;
+  --ink: #233f35;
+  --muted: #53695e;
+  --rule: #d9e1d7;
+  font: 16px/1.72 Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color: var(--ink);
+  background: #fbfcf9;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  letter-spacing: -.02em;
+  scroll-padding-top: 2rem;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+h1, h2, p, ol { margin: 0 }
+a { color: var(--green); text-underline-offset: .23em }
+a:hover { text-decoration: underline }
+:focus-visible { outline: 3px solid #c38831; outline-offset: 5px }
+.wrap { width: min(1100px, 89%); margin: auto }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; border-bottom: 1px solid var(--rule) }
+.top a { text-decoration: none }
+.brand { display: flex; align-items: center; font-weight: 700; font-size: 25px; color: var(--ink); letter-spacing: -.06em }
+.brand img { margin-right: 10px }
+.brand span { color: #7ea073 }
+nav { display: flex; gap: clamp(18px, 3vw, 44px); font-size: 15px }
+nav a { color: var(--muted) }
+nav a:hover { color: var(--green); text-decoration: underline }
+.open { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; padding: 10px 19px; border-radius: 8px; color: white; background: var(--green) }
+.open:hover { background: #124a40 }
+.open svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.intro { display: flex; align-items: center; justify-content: space-between; padding: clamp(42px, 5vw, 78px) 2% }
+.eyebrow { font-size: 14px; font-weight: 700; color: var(--green); display: flex; align-items: center; gap: 9px }
+.eyebrow span { width: 7px; height: 7px; border-radius: 50%; background: #8eaf79 }
+h1 { margin: 20px 0 22px; font-size: clamp(38px, 4.3vw, 60px); letter-spacing: -.052em; line-height: 1.2 }
+em { color: var(--green); font-style: normal }
+.lead > p:last-child { font-size: 17px; color: var(--muted) }
+.illustration { position: relative; width: 40%; max-width: 420px; aspect-ratio: 1.32; flex-shrink: 0; isolation: isolate; container-type: inline-size }
+.grid { position: absolute; inset: 0; background: radial-gradient(#b5c7b3 1px,transparent 1.2px) 50% 50% / 15px 15px; mask-image: radial-gradient(ellipse at center,black 45%,transparent 73%) }
+.folder, .folder-front { position: absolute; inset: 30% 18% 8% 13%; border-radius: 4cqw; background: #86a988; transform: rotate(-6deg) }
+.folder::before { content: ''; position: absolute; background: inherit; inset: -9% 54% 85% 0; border-radius: 3cqw 4cqw 0 0 }
+.page { position: absolute; inset: 5% 25% 21% 24%; background: #fffefa; border: 1px solid #d1dace; box-shadow: 0 8px 18px #1a49381a; border-radius: 1.4cqw; padding: 5cqw; transform: rotate(7deg) }
+.small-title { font-size: 2.1cqw; color: #6b8174; letter-spacing: .05em }
+.ink { font: bold 10cqw/1.6 Pretendard, sans-serif; letter-spacing: -.06em; color: var(--green); margin-top: 1cqw }
+.ink span { color: #8ea888 }
+.line { height: .8cqw; width: 87%; background: #dce3d9; margin-top: 1.7cqw }
+.line.short { width: 54% }
+.seal { position: absolute; width: 9cqw; height: 9cqw; display: grid; place-items: center; right: 6%; top: 8%; color: #bb6d47; font: 700 5cqw Pretendard, sans-serif; border: .45cqw solid; border-radius: 50%; transform: rotate(-12deg) }
+.folder-front { inset: 54% 18% 8% 13%; background: #256959; color: #e6f0dd; transform: translateX(3%) skew(-10deg) rotate(-6deg); box-shadow: 0 4cqw 3cqw -3cqw #2545384a; padding: 5cqw; display: flex; align-items: flex-end; justify-content: space-between; font-size: 3cqw; font-weight: 700 }
+.folder-front i { width: 11cqw; border-bottom: .45cqw solid #9ebca2 }
+.pencil { position: absolute; left: 82%; top: 14%; width: 3.7cqw; height: 45cqw; border-radius: .75cqw .75cqw 0 0; background: linear-gradient(#9b6149 10%, #e4d8b7 10% 16%, transparent 16%), linear-gradient(90deg, #f6d18b 50%, #d89e51 50%); transform: rotate(22deg); box-shadow: 1cqw .6cqw 1cqw #3d392617 }
+.pencil::after { content: ''; position: absolute; top: 100%; width: 100%; height: 6cqw; background: linear-gradient(#e3c9a3 68%,#354c44 68%); clip-path: polygon(0 0,100% 0,50% 100%) }
+.steps { display: grid; grid-template-columns: repeat(3,1fr); border-block: 1px solid var(--rule); padding: 34px 0; margin-bottom: 44px }
+.steps article { padding: 0 10% }
+.steps article:first-child { padding-left: 6% }
+.steps article:last-child { padding-right: 6% }
+.steps article + article { border-left: 1px solid var(--rule) }
+.steps h2 { font-size: 20px; letter-spacing: -.045em; display: flex; gap: 12px; align-items: center; margin-bottom: 12px }
+.steps h2 span { font-size: 14px; letter-spacing: .03em; color: #53806a; font-variant-numeric: tabular-nums }
+.steps p, details p, li { color: var(--muted) }
+.steps p { font-size: 15px }
+strong { color: var(--ink) }
+kbd { font: inherit; font-size: .9em; border: 1px solid #d2dbd1; border-bottom-width: 2px; background: white; border-radius: 4px; padding: 1px 5px; white-space: nowrap }
+#banner-position { width: 100% }
+.ad-space { width: 100%; margin: 0 auto 44px; text-align: center }
+.ad-space > small { display: block; color: #68776e; font-size: 12px; margin-bottom: 5px }
+.ad-space .adsbygoogle { display: block; width: 100%; max-width: 970px; height: 90px; margin: 0 auto }
+.offline, .questions { display: grid; grid-template-columns: 31% 1fr; gap: 4% }
+.offline { padding: 46px 5%; background: #edf3ea; border-radius: 20px }
+.offline h2, .questions h2 { font-size: clamp(24px, 2.5vw, 30px); line-height: 1.35; letter-spacing: -.05em }
+.offline .eyebrow { margin-bottom: 12px }
+ol { list-style: none; padding: 0; counter-reset: steps }
+li { counter-increment: steps; padding-left: 38px; position: relative }
+li + li { margin-top: 16px }
+li::before { content: counter(steps); font: bold 13px/26px Pretendard, sans-serif; position: absolute; top: 0; left: 0; width: 26px; text-align: center; color: var(--green); background: #fff; border-radius: 50% }
+.questions { padding: 68px 5% }
+.questions h2 { padding-top: 9px }
+details { border-bottom: 1px solid var(--rule) }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 700; padding: 15px 0; cursor: pointer; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after { content: '+'; font-size: 22px; line-height: 1; color: var(--green) }
+details[open] summary::after { content: '−' }
+details p { margin-bottom: 18px; font-size: 15px }
+footer { padding: 30px 0 44px; color: #69796e; border-top: 1px solid var(--rule); font-size: 13px }
+footer div { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px }
+footer strong { font-size: 18px }
+@media (max-width: 870px) {
+  .illustration { width: 36% }
+  .wide { display: none }
+  .steps article { padding-inline: 7% }
+  .steps h2 { font-size: 18px; gap: 9px }
+}
+@media (max-width: 720px) {
+  nav { display: none }
+  .top { padding-block: 15px }
+  .brand { font-size: 22px }
+  .brand img { width: 32px; height: 32px; margin-right: 8px }
+  .open { padding: 9px 14px; font-size: 14px; gap: 8px }
+  .intro { padding: 38px 0 30px; position: relative }
+  .lead { z-index: 1 }
+  h1 { font-size: clamp(28px, 7.3vw, 38px); margin: 12px 0 20px }
+  .lead > p:last-child { font-size: 15px }
+  .eyebrow { font-size: 12px }
+  .illustration { width: 33%; max-width: 160px; position: absolute; right: -2%; top: 39px }
+  .steps { display: block; padding: 8px 0; margin-bottom: 32px }
+  .steps article, .steps article:first-child, .steps article:last-child { padding: 17px 0 }
+  .steps article + article { border: 0; border-top: 1px solid #e5eae3 }
+  .steps h2 { margin-bottom: 6px }
+  .steps p { padding-left: 28px }
+  .ad-space { margin-bottom: 32px }
+  .ad-space .adsbygoogle { height: 50px }
+  .offline, .questions { display: block; font-size: 15px }
+  .offline { padding: 26px 6% }
+  .questions { padding: 38px 0 }
+  .offline .eyebrow { margin-bottom: 6px }
+  .questions h2, .offline h2 { margin-bottom: 20px }
+  li { padding-left: 32px }
+  li::before { font-size: 12px; line-height: 23px; width: 23px; top: 2px }
+  footer { font-size: 12px }
+}
+@media (max-width: 355px) { .illustration { display: none } }

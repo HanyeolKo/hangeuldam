@@ -99,7 +99,12 @@ self.addEventListener('fetch', event => {
     });
     try { return await fetch(event.request); }
     catch (error) {
-      if (event.request.mode === 'navigate') return await cache.match(self.registration.scope) || Response.error();
+      if (event.request.mode === 'navigate') {
+        if (url.pathname === new URL('./start/', self.registration.scope).pathname) {
+          return await cache.match(new URL('./start/index.html', self.registration.scope)) || Response.error();
+        }
+        return await cache.match(self.registration.scope) || Response.error();
+      }
       throw error;
     }
   })());

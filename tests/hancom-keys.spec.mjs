@@ -180,16 +180,25 @@ test('hancom keys: character format shortcuts survive a save and reload', async 
   expect(runs[0].fontSize).toBeGreaterThan(base.fontSize);
 });
 
-test('hancom keys: character and paragraph shortcuts change the engine state', async ({ page }) => {
-  await openEditing(page);
+// Use separate editor sessions for these groups. A single burst of ten
+// downloads can be rate-limited by Chromium even after a successful export.
+async function formatSession(page) {
+  const input = await openEditing(page);
   const marker = '상태확인';
   await page.keyboard.insertText(marker);
   const apply = async (...keys) => {
+    await expect(page.locator('#busy-overlay')).toBeHidden();
+    await expect(input).toBeFocused();
     await page.keyboard.press('Home');
     for (let index = 0; index < marker.length; index++) await page.keyboard.press('Shift+ArrowRight');
     for (const key of keys) await page.keyboard.press(key);
   };
   const save = () => downloadDoc(page, () => page.keyboard.press('Control+Shift+s'));
+  return { apply, save };
+}
+
+test('hancom keys: text size and script position shortcuts change the engine state', async ({ page }) => {
+  const { apply, save } = await formatSession(page);
   const base = await save();
   expect(base.char.fontSize).toBe(1000);
   await apply('Alt+Shift+E', 'Alt+Shift+E');
@@ -205,8 +214,13 @@ test('hancom keys: character and paragraph shortcuts change the engine state', a
   await apply('Alt+Shift+S');
   saved = await save();
   expect(saved.char.subscript).toBe(true);
+  await expect(page.locator('#error-banner')).toBeHidden();
+});
+
+test('hancom keys: spacing and width shortcuts change the engine state', async ({ page }) => {
+  const { apply, save } = await formatSession(page);
   await apply('Alt+Shift+W');
-  saved = await save();
+  let saved = await save();
   expect(saved.char.spacings[0]).toBeGreaterThan(0);
   await apply('Alt+Shift+N', 'Alt+Shift+N');
   saved = await save();
@@ -217,9 +231,15 @@ test('hancom keys: character and paragraph shortcuts change the engine state', a
   await apply('Alt+Shift+J', 'Alt+Shift+J');
   saved = await save();
   expect(saved.char.ratios[0]).toBeLessThan(100);
+  await expect(page.locator('#error-banner')).toBeHidden();
+});
+
+test('hancom keys: distributed alignment changes the paragraph in the saved file', async ({ page }) => {
+  const { apply, save } = await formatSession(page);
+  const base = await save();
   expect(base.para.alignment).not.toBe('distribute');
   await apply('Alt+Shift+D');
-  saved = await save();
+  const saved = await save();
   expect(saved.para.alignment).toBe('distribute');
   await expect(page.locator('#error-banner')).toBeHidden();
 });

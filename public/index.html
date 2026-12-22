@@ -41,7 +41,7 @@
     <span class="appbar-divider" aria-hidden="true"></span>
     <p class="tagline">내 문서를, 어디서나.</p>
     <div class="appbar-actions">
-      <span class="readonly-badge"><span aria-hidden="true"></span>오프라인 편집 <small>v0.6</small></span>
+      <span class="readonly-badge"><span aria-hidden="true"></span>오프라인 편집 <small>v0.7</small></span>
       <button type="button" id="shortcuts-button" class="icon-button shortcut-help" aria-label="키보드 단축키" title="키보드 단축키" aria-haspopup="dialog" aria-controls="shortcuts-dialog"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg></button>
       <button type="button" id="open-file" aria-keyshortcuts="Control+O Meta+O" class="button primary compact"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span>파일 열기</span><kbd>Ctrl O</kbd></button>
     </div>
@@ -82,7 +82,10 @@
           <p class="welcome-description">설치 없이, 내 브라우저에서.<br>여기에 파일을 놓거나 아래에서 선택하세요.</p>
           <button type="button" id="choose-file" class="button primary choose-file"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>내 기기에서 파일 선택</button>
           <p class="file-hint">.hwp · .hwpx <span>최대 50 MB</span></p>
-          <button id="sample-button" type="button" class="sample-button">예제 문서로 둘러보기<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="welcome-links">
+            <button id="sample-button" type="button" class="sample-button">예제 문서로 둘러보기<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            <a class="sample-button" id="guide-link" href="./start/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">한글담 사용법<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+          </div>
         </div>
         <div class="welcome-footer"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><p>문서 읽기·편집·HWP 저장을 지원합니다. 일부 글꼴과 복잡한 서식은 원본과 다를 수 있습니다.</p></div>
       </section>
@@ -110,12 +113,14 @@
         <p id="shortcuts-empty" hidden>검색 결과가 없습니다.</p>
         <dl class="shortcuts-list"></dl>
         <p class="shortcuts-note">글자 편집 단축키는 편집 영역에 커서를 둔 상태에서 사용하세요. 한글 조합 중에는 파일 단축키가 실행되지 않습니다. 도움말을 먼저 닫은 뒤 Esc를 다시 누르면 전체화면을 나갑니다.</p>
+        <p class="shortcuts-note">본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.<br>본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.</p>
       </dialog>
       <p id="fullscreen-status" class="fullscreen-status" role="status" aria-live="polite"></p>
       <div id="busy-overlay" class="busy-overlay" role="status" aria-live="polite" hidden><div class="busy-card"><span class="spinner" aria-hidden="true"></span><p id="busy-label">문서를 열고 있습니다…</p><button id="cancel-load" type="button" class="button secondary compact">취소</button></div></div>
       <div class="drop-indicator" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><strong>여기에 놓아 열기</strong><span>HWP · HWPX</span></div>
     </main>
   </div>
-  <footer class="statusbar"><div class="status-content"><span class="status-dot" aria-hidden="true"></span><p id="status" role="status" aria-live="polite">파일을 열어 시작하세요.</p></div><a class="statusbar-note" href="./licenses.html" target="_blank" rel="noopener">오픈소스 · 라이선스</a></footer><p class="format-notice">본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.</p>
+  <footer class="statusbar"><div class="status-content"><span class="status-dot" aria-hidden="true"></span><p id="status" role="status" aria-live="polite">파일을 열어 시작하세요.</p></div><a class="statusbar-note" href="./licenses.html" target="_blank" rel="noopener noreferrer">오픈소스 · 라이선스</a></footer>
+  <p class="format-notice">본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.<br>본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.</p>
 </body>
 </html>

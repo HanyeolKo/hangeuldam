@@ -1,4 +1,4 @@
-# 한글담 v0.6
+# 한글담 v0.7
 
 [![CI](https://github.com/HanyeolKo/hangeuldam/actions/workflows/ci.yml/badge.svg)](https://github.com/HanyeolKo/hangeuldam/actions/workflows/ci.yml)
 
@@ -109,6 +109,17 @@ Ctrl+Shift+C·R·T는 브라우저 예약 키와 겹칠 수 있어 가운데·�
 
 문서함, 복구 초안, 오프라인 앱 캐시는 브라우저·프로필·접속 주소별로 분리됩니다. 브라우저 데이터 삭제, 시크릿 창 종료, 저장 공간 정리로 유실될 수 있습니다. 중요한 문서는 `HWP 다운로드`으로 별도 파일을 보관하세요. 문서함에서 사본을 삭제해도 사용자가 처음 선택한 원본 파일은 유지됩니다.
 
+## 온라인 사용 안내와 선택적 배너
+
+편집기 첫 화면의 **한글담 사용법**을 누르면 문서 열기, 단축키, 저장 방법과 오프라인 사용법이 열립니다. 브라우저에 준비된 오프라인 설명서는 광고·설정 서버에 연결하지 않습니다. 광고가 없거나 차단되어도 열기, 편집, 저장에 제한이 없습니다.
+
+기본 설정은 **광고 꺼짐**입니다. 편집기, 문서함, 내장 Studio, 동일한 출처의 설명서 및 로컬 실행 화면에서는 외부 광고 스크립트를 사용하지 않습니다. 공개 안내 페이지는 문서 편집기와 분리된 HTTPS 하위 도메인의 최상위 화면에서만 배너 한 곳을 사용할 수 있습니다. 독립된 페이지에는 파일 입력, 문서 API, 문서 정보 전달, 문서함 저장소 공유가 없습니다. 편집기에서 안내 페이지로 이동할 때에는 새 창의 접근과 참조 주소 전송을 차단합니다.
+
+- `public/start/index.html`은 안내 전용 페이지입니다. 별도 사이트의 루트에서 `guide.js`가 같은 출처의 `/site.json`을 읽습니다. 운영 설정은 저장소와 오프라인 ZIP에 포함하지 않습니다. 공개 설정의 필드는 `origin`, `editorUrl`, `enabled`, `publisherId`, `slot`입니다. 비밀 키나 사용자 정보를 담지 마세요.
+- 사이트가 승인되고 운영자가 유효한 게시자 ID 및 디스플레이 광고 단위 번호를 설정해 명시적으로 켜야 광고를 요청합니다. URL에 추가 정보가 있거나 개인정보 보호 신호(GPC)가 켜진 경우, 설정 검증에 실패한 경우에는 요청하지 않습니다. 연결이 끊기거나 광고가 차단·미게재되면 영역을 없앱니다. 재연결 시 자동으로 다시 요청하지 않습니다.
+- 광고 게재 전에는 [Google의 사이트·광고 정책](https://support.google.com/adsense/answer/48182?hl=ko)과 [해당 지역의 동의 요건](https://support.google.com/adsense/answer/13554116?hl=ko)을 확인하세요. 맞춤설정되지 않은 광고도 IP 주소, 기기 정보, 쿠키 등을 사용할 수 있습니다. 편집 화면에 광고 태그나 자동 광고를 추가하면 이 설계의 문서 격리가 유지되지 않습니다.
+- `tests/banner.spec.mjs`는 광고 서버의 응답을 로컬에서 흉내 내어 광고 표시·차단·미게재·오프라인·기기 저장 문서 격리를 확인합니다. 실제 광고 조회를 발생시키지 않습니다.
+
 ## 로컬 실행과 오프라인 사용
 
 이 저장소를 복제하거나 GitHub의 Code → Download ZIP으로 내려받아 압축을 풉니다. Python 3이 이미 설치되어 있어야 하며 npm이나 인터넷 연결은 실행에 필요하지 않습니다.
@@ -130,7 +141,7 @@ Ctrl+Shift+C·R·T는 브라우저 예약 키와 겹칠 수 있어 가운데·�
 | 화면·파일 입력·문서함 | HTML, CSS, JavaScript 모듈, IndexedDB |
 | 읽기 화면의 문서 처리 | Web Worker, OffscreenCanvas, Worker 글꼴 로딩 |
 | 오프라인 앱 | Service Worker, 버전별 Cache Storage, PWA manifest |
-| 읽기 화면의 SVG 표시 | DOMPurify 3.4.17 및 외부 자원·활성 콘텐츠 차단 |
+| 읽기 화면의 SVG 표시 | DOMPurify 3.5.2 및 외부 자원·활성 콘텐츠 차단 |
 | 글꼴 | 자체 호스팅 Nanum 및 Studio에 동봉한 공개 글꼴 |
 
 Rust 엔진과 편집기는 기존 오픈소스를 재사용했습니다. 이 프로젝트는 UI, 로컬 저장, 오프라인 실행, HWP 내보내기 확인 및 배포를 통합합니다. 현재 배포·실행에는 Rust 컴파일러가 필요하지 않습니다. Studio의 변경사항과 재빌드 방법은 [vendor-sources/BUILD.md](vendor-sources/BUILD.md)에 있습니다.
@@ -147,10 +158,12 @@ Rust 엔진과 편집기는 기존 오픈소스를 재사용했습니다. 이 �
 
 ## 개발 및 검증
 
-호스트 앱 개발에는 Node.js 18 이상과 Python 3을 사용합니다. 내장 Studio를 재빌드할 때는 별도 [빌드 기록](vendor-sources/BUILD.md)의 Node 버전과 명령을 따르세요. 온라인 개발 환경에서:
+호스트 앱 개발에는 Node.js 18 이상을 사용합니다. 라이선스 검사는 Python 3.11 이상이 필요합니다. 내장 Studio를 재빌드할 때는 별도 [빌드 기록](vendor-sources/BUILD.md)의 Node 버전과 명령을 따르세요.
 
 ```sh
-npm ci
+npm ci --ignore-scripts
+python3 scripts/check-licenses.py
+npm run build
 npx playwright install chromium
 npm run test:fixtures
 npm test
@@ -166,7 +179,9 @@ npm test
 
 ## 오픈소스와 고지
 
-앱의 [라이선스 안내](public/licenses.html), [확인 기록](LICENSE-REVIEW.md), [프로젝트 MIT 라이선스](LICENSE)를 확인하세요. 외부 구성요소의 저작권과 라이선스는 각각 유지됩니다. RHWP의 원본 소스·수정 패치·빌드 설명은 [public/source/BUILD.md](public/source/BUILD.md)에서 안내합니다.
+앱의 [라이선스 안내](public/licenses.html), [상업적 이용 검토 기록](LICENSE-REVIEW.md), [프로젝트 MIT 라이선스](LICENSE)를 확인하세요. 외부 구성요소의 저작권과 라이선스는 각각 유지됩니다. RHWP의 원본 소스·수정 패치·빌드 설명은 [public/source/BUILD.md](public/source/BUILD.md)에서 안내합니다.
+
+본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
 
 본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
 
@@ -175,6 +190,13 @@ npm test
 This software is based in part on the work of the FreeType Team.
 
 This software is based in part on the work of the Independent JPEG Group.
+
+## v0.7 변경 요약
+
+- 편집기와 출처가 분리된 온라인 안내 페이지 및 광고 없는 오프라인 설명서를 추가했습니다.
+- 선택적 온라인 배너의 개인정보 보호, 광고 미발급·차단·연결 해제 동작을 검사합니다.
+- 한컴의 현행 고지, 자체 MIT 원문, Rust 의존성 고지, URW 글꼴의 AGPL 및 예외 조항을 함께 제공합니다. CI가 배포 파일과 고지, 오프라인 캐시 버전을 확인합니다.
+- 읽기 화면의 DOMPurify를 3.5.2로 갱신했습니다. 브라우저 테스트에는 Ubuntu 26.04도 지원하는 Playwright 1.61.1을 사용합니다.
 
 ## v0.6 변경 요약
 

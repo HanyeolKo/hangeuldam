@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f6f7f2">
+  <meta name="description" content="설치 없이 HWP와 HWPX 파일을 열고, 수정하고, 내 기기에 저장하는 방법. 한글담의 오프라인 사용법도 살펴보세요.">
+  <title>한글담 — 한글 문서 열기부터 오프라인 편집까지</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./guide.css">
+  <script type="module" src="./guide.js" integrity="sha256-MSZIv9pKsz3OKl34T7oZab9RQnNDkaDV1UjAHmGznjc="></script>
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="#how" aria-label="한글담 사용법"><img src="../icon.svg" width="36" height="36" alt="">한글담<span>.</span></a>
+    <nav aria-label="안내 바로가기">
+      <a href="#how">문서 사용법</a>
+      <a href="#offline">오프라인</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </nav>
+    <a data-editor class="open" href="./editor/" rel="noreferrer noopener">편집기 열기 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div class="lead">
+        <p class="eyebrow"><span></span> HWP · HWPX 사용 안내</p>
+        <h1>한글 문서 작업을<br><em>내 브라우저에서.</em></h1>
+        <p>한글담은 파일을 서버에 올리지 않고 문서를 엽니다.<br class="wide"> 편집기를 미리 저장하면 인터넷 없이도 쓸 수 있어요.</p>
+      </div>
+      <div class="illustration" aria-hidden="true">
+        <div class="grid"></div>
+        <div class="folder"></div>
+        <div class="page">
+          <div class="small-title">한글담　 /　 문서 안내서</div>
+          <div class="ink">가<span>나다</span></div>
+          <div class="line"></div><div class="line short"></div>
+          <div class="seal">한</div>
+        </div>
+        <div class="folder-front"><span>내 문서</span><i></i></div>
+        <div class="pencil"></div>
+      </div>
+    </section>
+    <div id="banner-position"></div>
+    <section class="steps" id="how" aria-label="문서 사용법">
+      <article>
+        <h2><span>01</span> 문서 열기</h2>
+        <p>편집기의 <strong>파일 열기</strong>에서 50 MB 이하의 HWP 또는 HWPX를 고르세요. PC에서는 편집기 안으로 파일을 끌어다 놓아도 됩니다.</p>
+      </article>
+      <article>
+        <h2><span>02</span> 본문 편집하기</h2>
+        <p><strong>편집하기</strong>를 누르고 고칠 곳을 클릭하세요. <kbd>Shift</kbd>와 <kbd>Home</kbd> 또는 <kbd>End</kbd>를 함께 누르면 커서부터 줄의 처음이나 끝까지 선택됩니다.</p>
+      </article>
+      <article>
+        <h2><span>03</span> 저장 방식 고르기</h2>
+        <p><strong>기기에 저장</strong>은 이 브라우저의 문서함을 갱신합니다. 다른 기기로 옮기려면 <strong>HWP 다운로드</strong>로 별도 파일을 받으세요.</p>
+      </article>
+    </section>
+    <section class="offline" id="offline">
+      <div>
+        <p class="eyebrow">오프라인 사용법</p>
+        <h2>연결이 끊겨도<br class="wide"> 이어서 쓰려면</h2>
+      </div>
+      <ol>
+        <li>인터넷이 연결된 상태에서 <strong>편집기 열기</strong>를 누르세요. 편집기 주소를 즐겨찾기에 추가해 두면 다시 찾기 쉽습니다.</li>
+        <li>문서함에서 <strong>오프라인 사용 준비</strong>를 누르고 100%가 될 때까지 기다리세요. <strong>오프라인 준비 테스트</strong>를 누르면 예제 파일로 저장까지 확인할 수 있어요.</li>
+        <li>오프라인에서는 준비한 브라우저로 같은 편집기 주소를 여세요. 이때도 열기, 편집, 기기 저장과 HWP 다운로드를 사용할 수 있습니다.</li>
+      </ol>
+    </section>
+    <section class="questions" id="faq">
+      <h2>자주 묻는 질문</h2>
+      <div>
+        <details><summary>원본 파일도 함께 바뀌나요?</summary>
+          <p>원본은 그대로 둡니다. <kbd>Ctrl</kbd> + <kbd>S</kbd>는 브라우저 문서함에 저장하고, <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>는 편집한 문서를 HWP 파일로 내려받습니다. Mac은 Ctrl 대신 ⌘을 사용하세요. HWPX를 열어 수정해도 다운로드 형식은 HWP입니다.</p>
+        </details>
+        <details><summary>저장한 문서가 다른 기기에서 보이지 않아요.</summary>
+          <p>문서함은 현재 기기의 브라우저와 프로필에만 저장됩니다. 사이트 데이터를 지우면 문서함과 오프라인 파일도 지워집니다. 중요한 문서는 별도의 HWP 파일로 보관하세요.</p>
+        </details>
+        <details><summary>글꼴이나 줄바꿈이 원본과 다를 때는요?</summary>
+          <p>원본에서 쓴 글꼴이 기기에 없으면 대체 글꼴이 적용될 수 있습니다. 복잡한 표, 수식, 쪽 나누기가 있는 문서는 내려받은 사본을 다시 열어 배치와 내용을 확인하세요.</p>
+        </details>
+        <details id="privacy"><summary>문서와 광고 정보는 어떻게 처리하나요?</summary>
+          <p>문서 열기·편집·저장은 이 안내 페이지와 분리된 편집기에서 처리합니다. 편집기에는 광고를 넣지 않으며, 파일명·본문·문서함 목록을 광고 서비스로 전달하지 않습니다.</p>
+          <p>온라인 안내 페이지에서 광고를 사용할 때만 Google의 맞춤설정되지 않은 광고를 요청합니다. Google과 광고 파트너는 광고 제공, 빈도 제한, 측정과 부정 사용 방지를 위해 IP 주소, 브라우저 정보, 쿠키 또는 기기 식별자를 사용할 수 있습니다. 광고를 차단해도 편집기는 그대로 이용할 수 있습니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 정보 사용 방식</a></p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <div><strong>한글담.</strong><a data-licenses href="../licenses.html" rel="noopener noreferrer">오픈소스·라이선스</a></div>
+    <p>본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.</p>
+    <p>본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.</p>
+  </footer>
+</body>
+</html>

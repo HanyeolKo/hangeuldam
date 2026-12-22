@@ -1,0 +1,3 @@
+# Preserve the exact upstream notices, which include mixed line endings.
+public/licenses/rhwp/CARGO-NOTICES.txt -text whitespace=-blank-at-eof,-blank-at-eol,-space-before-tab
+public/licenses/rhwp/urw-base35/*.txt -text whitespace=-blank-at-eof

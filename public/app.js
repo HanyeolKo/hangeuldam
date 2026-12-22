@@ -1,3 +1,4 @@
+// 본 제품은 한컴의 HWP 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
 // 본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
 import DOMPurify from './vendor/purify.es.mjs';
 import { createEditor } from './vendor/editor-sdk/index.js';
@@ -6,6 +7,14 @@ import { createShortcuts } from './shortcuts.js';
 import { initOffline } from './offline.js';
 
 const $ = (id) => document.getElementById(id);
+// Online hosts can redirect the directory to a separate public guide.
+// The explicit offline file is always a local, ad-free manual.
+function setGuideLink() {
+  $('guide-link').href = navigator.onLine ? './start/' : './start/index.html';
+}
+setGuideLink();
+window.addEventListener('online', setGuideLink);
+window.addEventListener('offline', setGuideLink);
 const MAX_SIZE = 50 * 1024 * 1024;
 let worker, sequence = 0, current = null, zoom = 1, naturalWidth = 794;
 let generation = 0, busy = false, dbPromise;
